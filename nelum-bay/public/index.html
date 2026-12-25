@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#0b3f46">
+<title>Nelum Bay hotel</title>
+<meta name="claude:search" content="An interactive 3D hotel website for a sample hotel near Colombo, Sri Lanka. It opens with a satellite flight over the island. Visitors walk from reception through the lift to a luxury room, look around, inspect the furniture, change light, linen and decorations, compare balcony views by floor, preview dishes in 3D, choose a parking slot and reserve. Teal, white, teak and lotus pink. Also: hotel booking, virtual tour, room walkthrough.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@600;700&family=Anek+Sinhala:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="js/app.js">
+<link rel="modulepreload" href="js/world.js">
+<link rel="modulepreload" href="js/kit.js">
+<link rel="modulepreload" href="js/store.js">
+<link rel="modulepreload" href="js/data.js">
+<link rel="modulepreload" href="js/outdoors.js">
+<link rel="modulepreload" href="js/indoors.js">
+<link rel="modulepreload" href="js/textures.js">
+<link rel="modulepreload" href="js/journey.js">
+<link rel="modulepreload" href="js/people.js">
+<link rel="modulepreload" href="js/nav.js">
+<link rel="modulepreload" href="js/batch.js">
+<link rel="modulepreload" href="js/audio.js">
+<link rel="modulepreload" href="js/concierge.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
+</head>
+<body data-view="rooms" data-mood="day">
+<header>
+  <a class="brand" href="#home" data-go="home"><svg viewBox="0 0 48 34" aria-hidden="true"><path d="M24 2c5 6 6 14 0 24-6-10-5-18 0-24Z"/><path d="M12 8c7 3 11 9 12 18C15 24 11 17 12 8Zm24 0c-7 3-11 9-12 18 9-2 13-9 12-18Z" opacity=".75"/><path d="M2 17c9-1 17 2 22 9-9 3-18 0-22-9Zm44 0c-9-1-17 2-22 9 9 3 18 0 22-9Z" opacity=".5"/></svg><span>Nelum Bay</span></a>
+  <nav aria-label="Main"><button data-go="lobby">Reception</button><button data-go="rooms">Rooms</button><button data-go="dining">Dining</button><button data-go="parking">Parking</button><button data-go="desk" id="deskb" hidden>Desk</button></nav>
+  <button class="stay" data-go="stay"><span>Your stay</span><b id="total"></b></button>
+</header>
+<main>
+  <section id="stage" aria-label="3D view of the hotel">
+    <canvas id="c" tabindex="0" aria-label="3D view. Walk with the arrow keys, drag to look around, tap the floor to walk there."></canvas>
+    <div id="spots"></div>
+    <div id="veil"></div>
+    <div id="step" role="status"></div>
+    <div id="places" aria-hidden="true" hidden></div>
+    <p id="credit">Satellite: ESA WorldCover 2021, contains modified Copernicus Sentinel data</p>
+    <div id="ctx"></div>
+    <button id="skip" class="ghost" hidden>Skip to the hotel</button>
+    <button id="full" aria-pressed="false">Full view</button>
+    <div id="stick" aria-hidden="true"><i></i></div>
+    <div id="tip"></div>
+    <div id="card" role="dialog" aria-live="polite" hidden></div>
+    <div class="seg" id="viewer" role="group" aria-label="How you see the hotel" hidden><button id="first">First person</button><button id="third">See yourself</button><button id="swap">Change person</button></div>
+    <div id="tools"><div class="seg" role="group" aria-label="Time of day"><button data-mood="day">Day</button><button data-mood="sunset">Sunset</button><button data-mood="night">Night</button></div><button id="sound" aria-pressed="false">Sound off</button></div>
+    <div id="load"><p>Opening Nelum Bay</p><i><b></b></i></div>
+  </section>
+  <aside id="panel" aria-live="off"></aside>
+</main>
+<dialog id="credits" aria-label="Credits"><h2>Credits</h2>
+<p>Island and city pictures: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0, colours changed. Mountain heights: Terrain Tiles on AWS.</p>
+<p>People: Microsoft Rocketbox, MIT. Skies, surfaces, plants, tables and chairs: Poly Haven, CC0.</p>
+<p>Glam Velvet Sofa by Wayfair, Diffuse Transmission Plant (both CC BY 4.0, recoloured), Sheen Chair by Wayfair (CC0) and Car Concept: Khronos glTF Sample Assets.</p>
+<form method="dialog"><button class="cta">Close</button></form></dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

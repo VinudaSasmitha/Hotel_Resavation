@@ -1,0 +1,44 @@
+// The flight in: Sri Lanka from above, down to Colombo, then the hotel beach.
+// Pictures: ESA WorldCover 2021 Sentinel-2 composite (CC BY 4.0). Heights: Terrain Tiles.
+import * as THREE from 'three';
+const V = (x, y, z) => new THREE.Vector3(x, y, z), LON = 79.8622, LAT = 6.8338, KX = 109.9, KZ = 110.6, at = (lon, lat, y = 0) => V((lon - LON) * KX, y, (LAT - lat) * KZ), HOT = V(0, 0, 0);
+const lerp = THREE.MathUtils.lerp, ease = k => k * k * (3 - 2 * k);
+const PLACES = [['Sri Lanka', 80.72, 7.75, 0, .4, 'big'], ['Jaffna', 80.02, 9.66, 0, .42], ['Trincomalee', 81.23, 8.57, 0, .42], ['Kandy', 80.635, 7.29, 0, .5], ['Galle', 80.22, 6.03, 0, .52], ['Colombo', 79.861, 6.93, .16, .8, 'mid'], ['Dehiwala', 79.866, 6.856, .66, .93], ['Nelum Bay', LON, LAT, .3, 1, 'pin']];
+export function makeJourney(host) {
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, .01, 4000), url = f => new URL('../assets/map/' + f, import.meta.url).href, TL = new THREE.TextureLoader(); scene.background = new THREE.Color('#041a26'); scene.fog = new THREE.FogExp2('#0a3d57', .00035);
+  const sun = new THREE.DirectionalLight('#fff3dd', 3.1); sun.position.set(-300, 420, -160); scene.add(sun, new THREE.AmbientLight('#cfe8f5', 1.15));
+  const tex = (f, s = true) => new Promise(ok => TL.load(url(f), t => { t.anisotropy = 8; if (s) t.colorSpace = THREE.SRGBColorSpace; ok(t); }, undefined, () => ok(null)));
+  const edge = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const q = c.getContext('2d'), d = q.createImageData(256, 256); for (let i = 0; i < 65536; i++) { const x = i % 256, y = i >> 8, e = Math.min(x, y, 255 - x, 255 - y) / 46, v = Math.min(1, e); d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = 255 * v * v * (3 - 2 * v); d.data[i * 4 + 3] = 255; } q.putImageData(d, 0, 0); return new THREE.CanvasTexture(c); })();
+  const sea = new THREE.Mesh(new THREE.CircleGeometry(2600, 64), new THREE.MeshStandardMaterial({ color: '#0a3c56', roughness: 1 })); sea.rotation.x = -Math.PI / 2; sea.position.y = -.35; sea.renderOrder = -2; scene.add(sea);
+  const sheet = (t, w, s, e, n, order) => { const a = at(w, n), b = at(e, s), m = new THREE.Mesh(new THREE.PlaneGeometry(b.x - a.x, b.z - a.z), new THREE.MeshStandardMaterial({ map: t, alphaMap: edge, transparent: true, depthTest: false, depthWrite: false, roughness: 1 })); m.rotation.x = -Math.PI / 2; m.position.set((a.x + b.x) / 2, 0, (a.z + b.z) / 2); m.renderOrder = order; scene.add(m); return m; };
+  let west, coast; const ready = Promise.all([tex('isle.webp'), tex('west.webp'), tex('coast.webp'), tex('height.png', false)]).then(([i, w, c, h]) => {
+    const a = at(79.2, 10.1), b = at(82.2, 5.7), g = new THREE.PlaneGeometry(b.x - a.x, b.z - a.z, 299, 439); if (h) { const k = document.createElement('canvas'); k.width = 300; k.height = 440; const q = k.getContext('2d', { willReadFrequently: true }); q.drawImage(h.image, 0, 0, 300, 440); const d = q.getImageData(0, 0, 300, 440).data, p = g.attributes.position; for (let n = 0; n < p.count; n++) p.setZ(n, (d[n * 4] / 255) ** 2 * 2.6 * 6.5); g.computeVertexNormals(); }
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: i, roughness: 1, alphaMap: edge, transparent: true })); m.rotation.x = -Math.PI / 2; m.position.set((a.x + b.x) / 2, 0, (a.z + b.z) / 2); m.renderOrder = -1; scene.add(m); west = sheet(w, 79.74, 6.70, 80.04, 7.0, 1); coast = sheet(c, 79.835, 6.80, 79.905, 6.87, 2);
+  });
+  // cloud banks
+  const puff = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const q = c.getContext('2d'); let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 90; i++) { const a = r() * 6.283, d = r() * r() * 82, x = 128 + Math.cos(a) * d * 1.25, y = 128 + Math.sin(a) * d * .7, R = 12 + r() * 34, g = q.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = g; q.fillRect(0, 0, 256, 256); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const clouds = new THREE.Group(); scene.add(clouds); { let s = 31; const r = () => (s = s * 16807 % 2147483647) / 2147483647; const add = (x, y, z, k, o) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, transparent: true, depthWrite: false, opacity: o, rotation: r() * .6 - .3, fog: false })); m.position.set(x, y, z); m.scale.set(k * 1.7, k, 1); m.renderOrder = 5; m.userData = { x, o, k }; clouds.add(m); }; for (let i = 0; i < 46; i++) { const a = r() * 6.283, d = 150 + r() * 330; add(95 + Math.cos(a) * d, 26 + r() * 30, -100 + Math.sin(a) * d, 60 + r() * 90, .5); } for (let i = 0; i < 26; i++) add(-26 + r() * 52, 7 + r() * 5, -24 + r() * 44, 5 + r() * 9, .55); for (let i = 0; i < 12; i++) add(-1.3 + r() * 2.6, .8 + r() * .5, -.6 + r() * 2.6, .7 + r() * .9, .6); }
+  const pin = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 20, 1, true).translate(0, .5, 0), new THREE.MeshBasicMaterial({ color: '#ff6fae', transparent: true, opacity: .8, side: 2, depthWrite: false, depthTest: false, fog: false })); pin.renderOrder = 6; scene.add(pin); const ring = new THREE.Mesh(new THREE.RingGeometry(.8, 1, 48), pin.material.clone()); ring.rotation.x = -Math.PI / 2; ring.renderOrder = 6; scene.add(ring);
+  const tags = PLACES.map(([n, lo, la, a, b, k = '']) => { const e = document.createElement('div'); e.className = 'place ' + k; e.textContent = n; host.append(e); return { e, p: at(lo, la, k === 'pin' ? 0 : 1.5), a, b, pin: k === 'pin' }; });
+  // [time, target, distance, height angle, heading]
+  const K = [[0, at(80.75, 7.75), 1040, 1.32, 0], [.2, at(80.7, 7.75), 760, 1.12, .1], [.42, at(80.3, 7.25), 300, .82, .42], [.64, at(79.87, 6.92), 36, .8, .5], [.82, at(79.862, 6.842), 6.5, .74, .1], [1, HOT, .62, .52, -.5]];
+  let k = 0, on = false, done = null; const T = 13;
+  return {
+    ready, get on() { return on; }, get k() { return k; },
+    play() { k = 0; on = true; host.hidden = false; return new Promise(r => { done = r; }); }, stop(v = false) { if (!on) return; on = false; host.hidden = true; const d = done; done = null; d?.(v); }, at(v) { k = v; },
+    render(r, dt, W, H, frozen) {
+      if (!frozen) k = Math.min(1, k + dt / T); let i = 0; while (i < K.length - 2 && k > K[i + 1][0]) i++; const A = K[i], B = K[i + 1], u0 = (k - A[0]) / (B[0] - A[0]);
+      // smooth through the keys
+      const P = K[Math.max(0, i - 1)], N = K[Math.min(K.length - 1, i + 2)], cr = (f) => { const p0 = f(P), p1 = f(A), p2 = f(B), p3 = f(N), h = B[0] - A[0], m1 = i ? (p2 - p0) / (B[0] - P[0]) * h : 0, m2 = i < K.length - 2 ? (p3 - p1) / (N[0] - A[0]) * h : (p2 - p1) * .8, u = u0, u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * p1 + (u3 - 2 * u2 + u) * m1 + (-2 * u3 + 3 * u2) * p2 + (u3 - u2) * m2; };
+      const R = Math.exp(cr(q => Math.log(q[2]))) * (W < H ? 1.35 : 1), el = cr(q => q[3]), az = cr(q => q[4]), w = 1 - ease(u0), t = V(lerp(B[1].x, A[1].x, w), 0, lerp(B[1].z, A[1].z, w));
+      // keep the target honest while zooming: move with the zoom, not with time
+      const rA = A[2], rB = B[2], f = Math.min(1, Math.max(0, (R / (W < H ? 1.35 : 1) - rB) / (rA - rB))); t.set(lerp(B[1].x, A[1].x, f), 0, lerp(B[1].z, A[1].z, f));
+      cam.position.set(t.x + Math.sin(az) * Math.cos(el) * R, Math.sin(el) * R, t.z + Math.cos(az) * Math.cos(el) * R); cam.near = Math.max(.004, R * .02); cam.far = 3000 + R; cam.aspect = W / H; cam.updateProjectionMatrix(); cam.lookAt(t); scene.fog.density = .00035 + .02 / (R + 14);
+      if (west) { west.material.opacity = Math.min(1, Math.max(0, (260 - R) / 150)); coast.material.opacity = Math.min(1, Math.max(0, (30 - R) / 16)); } const now = performance.now() / 1000;
+      for (const c of clouds.children) { c.position.x = c.userData.x + now * c.userData.k * .004; const d = cam.position.distanceTo(c.position) / c.userData.k; c.material.opacity = c.userData.o * Math.min(1, Math.max(0, (d - .7) * 1.4)) * Math.min(1, 9 / d + .25); }
+      const s = R * .0035; pin.scale.set(s, R * .16, s); pin.material.opacity = .85; const q = now * .6 % 1; ring.scale.setScalar(R * (.012 + q * .05)); ring.material.opacity = 1 - q;
+      cam.updateMatrixWorld(); for (const g of tags) { const v = g.p.clone(); if (g.pin) v.y = R * .16; v.project(cam); const o = Math.min(1, (k - g.a) * 14 + (g.a ? 0 : 1)) * Math.min(1, (g.b - k) * 14 + (g.b === 1 ? 1 : 0)); g.e.style.opacity = v.z < 1 ? Math.max(0, o) : 0; g.e.style.transform = `translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px) translate(-50%,-100%)`; }
+      const tm = r.toneMapping, ex = r.toneMappingExposure; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1; r.setRenderTarget(null); r.render(scene, cam); r.toneMapping = tm; r.toneMappingExposure = ex; if (k >= 1 && !frozen) this.stop(true);
+    },
+  };
+}
