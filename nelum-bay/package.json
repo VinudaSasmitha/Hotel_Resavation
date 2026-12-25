@@ -1,0 +1,12 @@
+{
+  "name": "nelum-bay",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "password": "wrangler secret put STAFF_PASSWORD",
+    "test": "node --test"
+  },
+  "devDependencies": { "wrangler": "^4.177.0" }
+}
