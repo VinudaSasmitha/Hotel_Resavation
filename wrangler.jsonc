@@ -1,0 +1,11 @@
+{
+  // Cloudflare serves the site from public/ and runs server/index.js for /api.
+  "name": "nelum-bay",
+  "main": "server/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  // The booking database. Cloudflare creates it on the first deploy.
+  "d1_databases": [{ "binding": "DB", "database_name": "nelum-bay" }],
+  "triggers": { "crons": ["17 20 * * *"] },
+  "observability": { "enabled": true }
+}
